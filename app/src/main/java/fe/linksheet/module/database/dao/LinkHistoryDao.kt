@@ -1,0 +1,20 @@
+package fe.linksheet.module.database.dao
+
+import androidx.room3.Dao
+import androidx.room3.Query
+import app.linksheet.api.database.BaseDao
+import app.linksheet.api.database.UserDataDao
+import fe.linksheet.module.database.entity.LinkHistory
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface LinkHistoryDao : BaseDao<LinkHistory>, UserDataDao {
+    @Query("SELECT * FROM ${LinkHistory.TABLE_NAME} ORDER BY timestamp DESC")
+    override fun getAll(): Flow<List<LinkHistory>>
+
+    @Query("DELETE FROM ${LinkHistory.TABLE_NAME}")
+    override suspend fun deleteAll()
+
+    @Query("DELETE FROM ${LinkHistory.TABLE_NAME} WHERE id = :id")
+    suspend fun deleteById(id: String)
+}

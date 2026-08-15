@@ -12,6 +12,7 @@ import app.linksheet.feature.backup.impl.core.PreferenceType
 import app.linksheet.feature.backup.model.Amp2HtmlMappingExportModel
 import app.linksheet.feature.backup.model.AppSelectionHistoryExportModel
 import app.linksheet.feature.backup.model.DisableInAppBrowserInSelectedExportModel
+import app.linksheet.feature.backup.model.LinkHistoryExportModel
 import app.linksheet.feature.backup.model.PreferredAppExportModel
 import app.linksheet.feature.backup.model.ResolvedRedirectExportModel
 import app.linksheet.feature.backup.model.WhitelistedInAppBrowserExportModel
@@ -24,6 +25,7 @@ import fe.linksheet.module.preference.state.AppStatePreferences
 import fe.linksheet.module.preference.state.DefaultAppStateRepository
 import fe.linksheet.module.repository.AppSelectionHistoryRepository
 import fe.linksheet.module.repository.DisableInAppBrowserInSelectedRepository
+import fe.linksheet.module.repository.LinkHistoryRepository
 import fe.linksheet.module.repository.PreferredAppRepository
 import fe.linksheet.module.repository.resolver.Amp2HtmlRepository
 import fe.linksheet.module.repository.resolver.ResolvedRedirectRepository
@@ -74,6 +76,10 @@ val BackupFeatureConfigurationModule = module {
                     DatabaseType.SelectionHistory,
                     get<AppSelectionHistoryRepository>()
                 ),
+                DatabaseBackup(
+                    DatabaseType.SelectionHistory,
+                    get<LinkHistoryRepository>()
+                ),
                 DatabaseBackup(DatabaseType.Cache, get<ResolvedRedirectRepository>()),
                 DatabaseBackup(DatabaseType.Cache, get<Amp2HtmlRepository>())
             ),
@@ -81,6 +87,7 @@ val BackupFeatureConfigurationModule = module {
                 subclassesOfSealed<Amp2HtmlMappingExportModel>()
                 subclassesOfSealed<AppSelectionHistoryExportModel>()
                 subclassesOfSealed<DisableInAppBrowserInSelectedExportModel>()
+                subclassesOfSealed<LinkHistoryExportModel>()
                 subclassesOfSealed<PreferredAppExportModel>()
                 subclassesOfSealed<ResolvedRedirectExportModel>()
                 subclassesOfSealed<WhitelistedInAppBrowserExportModel>()

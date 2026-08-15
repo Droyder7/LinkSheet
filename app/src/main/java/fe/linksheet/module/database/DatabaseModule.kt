@@ -12,6 +12,7 @@ import app.linksheet.feature.libredirect.database.LibRedirectDatabase
 import fe.composekit.mozilla.components.support.base.log.logger.Logger
 import fe.linksheet.module.database.dao.AppSelectionHistoryDao
 import fe.linksheet.module.database.dao.DisableInAppBrowserInSelectedDao
+import fe.linksheet.module.database.dao.LinkHistoryDao
 import fe.linksheet.module.database.dao.PreferredAppDao
 import fe.linksheet.module.database.dao.resolver.Amp2HtmlMappingDao
 import fe.linksheet.module.database.dao.resolver.ResolvedRedirectDao
@@ -19,6 +20,7 @@ import fe.linksheet.module.database.dao.whitelisted.WhitelistedInAppBrowsersDao
 import fe.linksheet.module.database.dao.whitelisted.WhitelistedNormalBrowsersDao
 import fe.linksheet.module.database.entity.AppSelectionHistory
 import fe.linksheet.module.database.entity.DisableInAppBrowserInSelected
+import fe.linksheet.module.database.entity.LinkHistory
 import fe.linksheet.module.database.entity.PreferredApp
 import fe.linksheet.module.database.entity.resolver.Amp2HtmlMapping
 import fe.linksheet.module.database.entity.resolver.ResolvedRedirect
@@ -30,6 +32,7 @@ import fe.linksheet.module.database.migrations.Migration19to20
 import fe.linksheet.module.database.migrations.Migration1to2
 import fe.linksheet.module.database.migrations.Migration20to21
 import fe.linksheet.module.database.migrations.Migration21to23
+import fe.linksheet.module.database.migrations.Migration23to24
 import org.koin.core.qualifier.qualifier
 import org.koin.dsl.module
 
@@ -54,8 +57,9 @@ val DatabaseModule = module {
         ResolvedRedirect::class,
         DisableInAppBrowserInSelected::class,
         Amp2HtmlMapping::class,
+        LinkHistory::class,
     ],
-    version = 23,
+    version = 24,
     autoMigrations = [
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
@@ -81,6 +85,7 @@ abstract class LinkSheetDatabase : RoomDatabase() {
     abstract fun disableInAppBrowserInSelectedDao(): DisableInAppBrowserInSelectedDao
     abstract fun resolvedRedirectDao(): ResolvedRedirectDao
     abstract fun amp2HtmlMappingDao(): Amp2HtmlMappingDao
+    abstract fun linkHistoryDao(): LinkHistoryDao
 
     companion object {
         private fun buildMigrations(logger: Logger): Array<Migration> {
@@ -89,7 +94,8 @@ abstract class LinkSheetDatabase : RoomDatabase() {
                 *Migration12to17(logger).create(),
                 Migration18to19,
                 Migration19to20,
-                Migration20to21
+                Migration20to21,
+                Migration23to24
             )
         }
 

@@ -419,6 +419,10 @@ class BottomSheetActivity : BaseComponentActivity(), KoinComponent {
             }
             is LaunchIntent -> {
                 val result = launchHandler.start(intent.intent)
+                if (result is LaunchResult.Success) {
+                    viewModel.recordLinkHistory(intent.intent, intent.isPrivateBrowsing)
+                    return
+                }
                 if (result !is LaunchFailure) return
 
                 logger.error("Launch failed: $result", result.ex)

@@ -1,5 +1,7 @@
 package fe.linksheet.composable.page.settings.privacy
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
@@ -9,17 +11,22 @@ import app.linksheet.compose.page.SaneScaffoldSettingsPage
 import app.linksheet.feature.analytics.ui.rememberAnalyticDialog
 import app.linksheet.feature.remoteconfig.ui.remoteConfigListItem
 import app.linksheet.util.buildconfig.StaticBuildInfo
+import fe.android.compose.icon.iconPainter
 import fe.android.compose.text.StringResourceContent.Companion.textContent
 import fe.composekit.component.list.column.shape.ClickableShapeListItem
+import fe.composekit.component.list.item.RouteNavItem
+import fe.composekit.component.list.item.RouteNavigateListItem
 import fe.composekit.preference.collectAsStateWithLifecycle
 import fe.linksheet.R
 import fe.linksheet.module.viewmodel.PrivacySettingsViewModel
+import fe.linksheet.navigation.linkHistorySettingsRoute
 import org.koin.androidx.compose.koinViewModel
 
 
 @Composable
 fun PrivacySettingsRoute(
     onBackPressed: () -> Unit,
+    navigate: (String) -> Unit,
     viewModel: PrivacySettingsViewModel = koinViewModel(),
 ) {
     val telemetryLevel by viewModel.telemetryLevel.collectAsStateWithLifecycle()
@@ -31,7 +38,7 @@ fun PrivacySettingsRoute(
     val enableAnalytics by viewModel.enableAnalytics.collectAsStateWithLifecycle()
 
     SaneScaffoldSettingsPage(headline = stringResource(id = R.string.privacy), onBackPressed = onBackPressed) {
-        group(2) {
+        group(3) {
             item(key = R.string.show_linksheet_referrer) { padding, shape ->
                 PreferenceSwitchListItem(
                     statePreference = viewModel.showAsReferrer,
@@ -43,6 +50,20 @@ fun PrivacySettingsRoute(
             }
 
             remoteConfigListItem(statePreference = viewModel.remoteConfig)
+
+            item(key = R.string.settings_link_history__title_link_history) { padding, shape ->
+                RouteNavigateListItem(
+                    data = RouteNavItem(
+                        linkHistorySettingsRoute,
+                        Icons.Outlined.History.iconPainter,
+                        textContent(R.string.settings_link_history__title_link_history),
+                        textContent(R.string.settings_link_history__text_link_history),
+                    ),
+                    padding = padding,
+                    shape = shape,
+                    navigate = navigate
+                )
+            }
         }
 
         if (StaticBuildInfo.IsDebug || enableAnalytics) {

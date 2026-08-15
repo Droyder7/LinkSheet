@@ -36,11 +36,13 @@ import fe.linksheet.activity.bottomsheet.ClickType
 import fe.linksheet.activity.bottomsheet.PreferredAppChoiceButtonInteraction
 import fe.linksheet.activity.bottomsheet.TapConfig
 import fe.linksheet.module.database.entity.AppSelectionHistory
+import fe.linksheet.module.database.entity.LinkHistory
 import fe.linksheet.module.database.entity.PreferredApp
 import fe.linksheet.module.preference.app.AppPreferences
 import fe.linksheet.module.preference.experiment.ExperimentRepository
 import fe.linksheet.module.preference.experiment.Experiments
 import fe.linksheet.module.repository.AppSelectionHistoryRepository
+import fe.linksheet.module.repository.LinkHistoryRepository
 import fe.linksheet.module.repository.PreferredAppRepository
 import fe.linksheet.module.resolver.IntentResolveResult
 import fe.linksheet.module.resolver.IntentResolver
@@ -71,6 +73,7 @@ class BottomSheetViewModel(
     experimentRepository: ExperimentRepository,
     private val preferredAppRepository: PreferredAppRepository,
     private val appSelectionHistoryRepository: AppSelectionHistoryRepository,
+    private val linkHistoryRepository: LinkHistoryRepository,
     val profileSwitcher: ProfileSwitcher,
     private val intentResolver: IntentResolver,
     val imageLoader: ImageLoader,
@@ -87,6 +90,7 @@ class BottomSheetViewModel(
     val urlCopiedToast = preferenceRepository.asFunction(AppPreferences.notifications.urlCopiedToast)
     val downloadStartedToast = preferenceRepository.asFunction(AppPreferences.notifications.downloadStartedToast)
     val gridLayout = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.gridLayout)
+    val recordPrivateBrowsingHistory = preferenceRepository.asFunction(AppPreferences.linkHistory.recordPrivateBrowsing)
     val resolveViaToast = preferenceRepository.asViewModelState(AppPreferences.notifications.resolveViaToast)
     val resolveViaFailedToast = preferenceRepository.asViewModelState(AppPreferences.notifications.resolveViaFailedToast)
     val previewUrl = preferenceRepository.asViewModelState(AppPreferences.previewUrl)
@@ -185,6 +189,31 @@ class BottomSheetViewModel(
 
         withContext(Dispatchers.IO) {
             appSelectionHistoryRepository.insert(historyEntry)
+        }
+    }
+
+    suspend fun recordLinkHistory(intent: Intent, privateBrowsing: Boolean = false) {
+        if (privateBrowsing && !recordPrivateBrowsingHistory()) {
+            logger.debug("Skipping link history entry for private browsing open")
+            return
+        }
+
+        val data = intent.data ?: return
+        val host = data.host ?: return
+        val packageName = intent.component?.packageName ?: intent.`package` ?: return
+
+        val historyEntry = LinkHistory(
+            url = data.toString(),
+            host = host.lowercase(Locale.getDefault()),
+            packageName = packageName,
+            timestamp = System.currentTimeMillis(),
+            privateBrowsing = privateBrowsing
+        )
+
+        logger.debug("Inserting $historyEntry")
+
+        withContext(Dispatchers.IO) {
+            linkHistoryRepository.insert(historyEntry)
         }
     }
 

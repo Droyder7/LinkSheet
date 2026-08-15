@@ -41,7 +41,7 @@ class DefaultIntentLauncher(
             intent.putExtra(Intent.EXTRA_REFERRER, referrer)
         }
 
-        return LaunchViewIntent(intent)
+        return LaunchViewIntent(intent, browser != null)
     }
 
     private fun isComponentDisabled(info: ActivityAppInfo): Boolean {
@@ -62,11 +62,14 @@ class DefaultIntentLauncher(
 sealed interface Launchable {
 
 }
-sealed class LaunchIntent(val intent: Intent) : Launchable {
+sealed class LaunchIntent(
+    val intent: Intent,
+    val isPrivateBrowsing: Boolean = false,
+) : Launchable {
 
 }
 
 class LaunchOtherProfileIntent(val profile: CrossProfile, val url: String) : Launchable
 class LaunchRawIntent(intent: Intent) : LaunchIntent(intent)
 class LaunchMainIntent(intent: Intent) : LaunchIntent(intent)
-class LaunchViewIntent(intent: Intent) : LaunchIntent(intent)
+class LaunchViewIntent(intent: Intent, isPrivateBrowsing: Boolean = false) : LaunchIntent(intent, isPrivateBrowsing)

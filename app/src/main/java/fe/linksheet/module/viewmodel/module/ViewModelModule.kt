@@ -24,6 +24,7 @@ import fe.linksheet.module.viewmodel.FollowRedirectsSettingsViewModel
 import fe.linksheet.module.viewmodel.GeneralSettingsViewModel
 import fe.linksheet.module.viewmodel.InAppBrowserSettingsViewModel
 import fe.linksheet.module.viewmodel.LanguageSettingsViewModel
+import fe.linksheet.module.viewmodel.LinkHistoryViewModel
 import fe.linksheet.module.viewmodel.LinksSettingsViewModel
 import fe.linksheet.module.viewmodel.LoadDumpedPreferencesViewModel
 import fe.linksheet.module.viewmodel.LogSettingsViewModel
@@ -123,6 +124,7 @@ val ViewModelModule = module {
     viewModelOf(::GeneralSettingsViewModel)
     viewModelOf(::LoadDumpedPreferencesViewModel)
     viewModelOf(::PrivacySettingsViewModel)
+    viewModelOf(::LinkHistoryViewModel)
 
     viewModel {
         AboutSettingsViewModel(

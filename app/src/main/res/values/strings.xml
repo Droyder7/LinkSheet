@@ -188,6 +188,16 @@
     <string name="show_linksheet_referrer">Show LinkSheet referrer</string>
     <string name="show_linksheet_referrer_explainer">When an app is launched, it can check to see which app launched, or \"referred\" to it. By default, when LinkSheet launches an app, it hides itself, saying that the app that launched LinkSheet is the launched target. Enable this to reinsert LinkSheet as the referrer for apps it opens.</string>
     <string name="privacy_settings_explainer">Referrer privacy</string>
+    <string name="settings_link_history__title_link_history">Link history</string>
+    <string name="settings_link_history__text_link_history">Links opened by LinkSheet</string>
+    <string name="settings_link_history__text_no_entries">No links opened yet.</string>
+    <string name="settings_link_history__title_record_private_browsing">Record private browsing</string>
+    <string name="settings_link_history__subtitle_record_private_browsing">Record links opened in private browsing mode. Disabled by default.</string>
+    <string name="settings_link_history__title_clear">Clear link history</string>
+    <string name="settings_link_history__title_clear_confirmation">Clear link history?</string>
+    <string name="settings_link_history__text_clear_confirmation">This will remove all recorded links. This can not be undone!</string>
+    <string name="settings_link_history__title_delete_entry_confirmation">Delete entry?</string>
+    <string name="settings_link_history__text_delete_entry_confirmation">Do you want to delete this entry? This can not be undone!</string>
     <string name="thanks_for_donating">Thank you for donating!</string>
     <string name="discord">Discord</string>
     <string name="discord_explainer">Chat about LinkSheet on Discord</string>
