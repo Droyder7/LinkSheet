@@ -142,4 +142,3 @@ object Routes {
     const val RuleNew = "route__rule_new"
     const val AboutVersion = "route__about_version"
 }
-
