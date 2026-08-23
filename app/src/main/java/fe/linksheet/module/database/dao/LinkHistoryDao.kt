@@ -17,4 +17,10 @@ interface LinkHistoryDao : BaseDao<LinkHistory>, UserDataDao {
 
     @Query("DELETE FROM ${LinkHistory.TABLE_NAME} WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query(
+        "DELETE FROM ${LinkHistory.TABLE_NAME} WHERE id NOT IN " +
+                "(SELECT id FROM ${LinkHistory.TABLE_NAME} ORDER BY timestamp DESC LIMIT :maxEntries)"
+    )
+    suspend fun prune(maxEntries: Int)
 }

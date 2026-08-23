@@ -91,19 +91,24 @@ class BottomSheetViewModel(
     val downloadStartedToast = preferenceRepository.asFunction(AppPreferences.notifications.downloadStartedToast)
     val gridLayout = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.gridLayout)
     val recordPrivateBrowsingHistory = preferenceRepository.asFunction(AppPreferences.linkHistory.recordPrivateBrowsing)
+    val linkHistoryEnabled = preferenceRepository.asFunction(AppPreferences.linkHistory.recordLinkHistory)
     val resolveViaToast = preferenceRepository.asViewModelState(AppPreferences.notifications.resolveViaToast)
-    val resolveViaFailedToast = preferenceRepository.asViewModelState(AppPreferences.notifications.resolveViaFailedToast)
+    val resolveViaFailedToast =
+        preferenceRepository.asViewModelState(AppPreferences.notifications.resolveViaFailedToast)
     val previewUrl = preferenceRepository.asViewModelState(AppPreferences.previewUrl)
     val enableRequestPrivateBrowsingButton = preferenceRepository.asViewModelState(AppPreferences.browser.enable)
     val showAsReferrer = preferenceRepository.asViewModelState(AppPreferences.showLinkSheetAsReferrer)
-    val hideBottomSheetChoiceButtons = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.hideBottomSheetChoiceButtons)
-    val enableIgnoreLibRedirectButton = preferenceRepository.asViewModelState(AppPreferences.libRedirect.enableIgnoreLibRedirectButton)
+    val hideBottomSheetChoiceButtons =
+        preferenceRepository.asViewModelState(AppPreferences.bottomSheet.hideBottomSheetChoiceButtons)
+    val enableIgnoreLibRedirectButton =
+        preferenceRepository.asViewModelState(AppPreferences.libRedirect.enableIgnoreLibRedirectButton)
     val bottomSheetProfileSwitcher = preferenceRepository.asViewModelState(AppPreferences.profileSwitcher.enable)
     val tapConfigSingle = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.tapConfig.single)
     val tapConfigDouble = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.tapConfig.double)
     val tapConfigLong = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.tapConfig.long)
     val expandOnAppSelect = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.expandOnAppSelect)
-    val bottomSheetNativeLabel = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.bottomSheetNativeLabel)
+    val bottomSheetNativeLabel =
+        preferenceRepository.asViewModelState(AppPreferences.bottomSheet.bottomSheetNativeLabel)
     val expandFully = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.expandFully)
     val doubleTapUrl = preferenceRepository.asViewModelState(AppPreferences.bottomSheet.doubleTapUrl)
     val interceptAccidentalTaps = experimentRepository.asViewModelState(Experiments.interceptAccidentalTaps)
@@ -137,13 +142,14 @@ class BottomSheetViewModel(
         _latestNewIntent.tryEmit(latestNewIntent)
     }
 
-    fun resolveAsync(intent: SafeIntent, options: ResolveOptions, reset: Boolean = true) = viewModelScope.launch(Dispatchers.IO) {
-        if (reset) {
-            _resolveResultFlow.emit(IntentResolveResult.Pending)
+    fun resolveAsync(intent: SafeIntent, options: ResolveOptions, reset: Boolean = true) =
+        viewModelScope.launch(Dispatchers.IO) {
+            if (reset) {
+                _resolveResultFlow.emit(IntentResolveResult.Pending)
+            }
+            val resolveResult = intentResolver.resolve(intent, options)
+            _resolveResultFlow.emit(resolveResult)
         }
-        val resolveResult = intentResolver.resolve(intent, options)
-        _resolveResultFlow.emit(resolveResult)
-    }
 
     fun startPackageInfoActivity(context: Activity, info: ActivityAppInfo): Boolean {
         val intent = StandardIntents.createAppSettingsIntent(info.packageName)
@@ -193,6 +199,11 @@ class BottomSheetViewModel(
     }
 
     suspend fun recordLinkHistory(intent: Intent, privateBrowsing: Boolean = false) {
+        if (!linkHistoryEnabled()) {
+            logger.debug("Skipping link history entry, recording is disabled")
+            return
+        }
+
         if (privateBrowsing && !recordPrivateBrowsingHistory()) {
             logger.debug("Skipping link history entry for private browsing open")
             return

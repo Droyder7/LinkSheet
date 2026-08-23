@@ -2137,16 +2137,6 @@
             column="13"/>
     </issue>
 
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.include_history` appears to be unused"
-        errorLine1="    &lt;string name=&quot;include_history&quot;>Include history (your link click and app history)&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="214"
-            column="13"/>
-    </issue>
 
     <issue
         id="UnusedResources"

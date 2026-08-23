@@ -193,6 +193,7 @@
     <string name="settings_link_history__text_no_entries">No links opened yet.</string>
     <string name="settings_link_history__title_record_private_browsing">Record private browsing</string>
     <string name="settings_link_history__subtitle_record_private_browsing">Record links opened in private browsing mode. Disabled by default.</string>
+    <string name="settings_link_history__subtitle_record_links">Record new entries when you open links with LinkSheet. Turn this off to stop recording.</string>
     <string name="settings_link_history__title_clear">Clear link history</string>
     <string name="settings_link_history__title_clear_confirmation">Clear link history?</string>
     <string name="settings_link_history__text_clear_confirmation">This will remove all recorded links. This can not be undone!</string>

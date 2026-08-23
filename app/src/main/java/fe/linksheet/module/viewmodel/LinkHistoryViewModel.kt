@@ -14,6 +14,7 @@ class LinkHistoryViewModel(
     private val linkHistoryRepository: LinkHistoryRepository,
 ) : BaseViewModel(preferenceRepository) {
     val recordPrivateBrowsing = preferenceRepository.asViewModelState(AppPreferences.linkHistory.recordPrivateBrowsing)
+    val recordLinkHistory = preferenceRepository.asViewModelState(AppPreferences.linkHistory.recordLinkHistory)
 
     val history = linkHistoryRepository.getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())

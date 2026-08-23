@@ -19,7 +19,9 @@ class LinkHistoryRepository(
         get() = LinkHistoryExportModel::class
 
     suspend fun insert(linkHistory: LinkHistory): Long {
-        return dao.insertReplace(linkHistory)
+        val id = dao.insertReplace(linkHistory)
+        prune()
+        return id
     }
 
     fun getAll(): Flow<List<LinkHistory>> {
@@ -32,6 +34,15 @@ class LinkHistoryRepository(
 
     suspend fun deleteById(id: String) {
         dao.deleteById(id)
+    }
+
+    suspend fun prune() {
+        dao.prune(MAX_HISTORY_ENTRIES)
+    }
+
+    companion object {
+        /** Keep at most this many most-recent entries in link history. */
+        const val MAX_HISTORY_ENTRIES = 500
     }
 
     override suspend fun exportAll(): List<LinkHistoryExportModel> {

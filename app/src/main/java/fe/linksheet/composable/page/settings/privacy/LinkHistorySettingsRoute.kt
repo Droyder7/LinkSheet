@@ -97,6 +97,16 @@ fun LinkHistorySettingsRoute(
         }
     ) {
         group(1) {
+            item(key = R.string.include_history) { padding, shape ->
+                PreferenceSwitchListItem(
+                    statePreference = viewModel.recordLinkHistory,
+                    shape = shape,
+                    padding = padding,
+                    headlineContent = textContent(R.string.include_history),
+                    supportingContent = textContent(R.string.settings_link_history__subtitle_record_links),
+                )
+            }
+
             item(key = R.string.settings_link_history__title_record_private_browsing) { padding, shape ->
                 PreferenceSwitchListItem(
                     statePreference = viewModel.recordPrivateBrowsing,
