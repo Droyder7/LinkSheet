@@ -33,6 +33,7 @@ import fe.linksheet.module.database.migrations.Migration1to2
 import fe.linksheet.module.database.migrations.Migration20to21
 import fe.linksheet.module.database.migrations.Migration21to23
 import fe.linksheet.module.database.migrations.Migration23to24
+import fe.linksheet.module.database.migrations.Migration24to25
 import org.koin.core.qualifier.qualifier
 import org.koin.dsl.module
 
@@ -59,7 +60,7 @@ val DatabaseModule = module {
         Amp2HtmlMapping::class,
         LinkHistory::class,
     ],
-    version = 24,
+    version = 25,
     autoMigrations = [
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
@@ -95,7 +96,8 @@ abstract class LinkSheetDatabase : RoomDatabase() {
                 Migration18to19,
                 Migration19to20,
                 Migration20to21,
-                Migration23to24
+                Migration23to24,
+                Migration24to25
             )
         }
 

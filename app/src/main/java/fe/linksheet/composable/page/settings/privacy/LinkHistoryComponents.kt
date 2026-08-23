@@ -4,9 +4,13 @@ import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import app.linksheet.compose.extension.listHelper
 import app.linksheet.compose.theme.DialogTitleStyle
@@ -45,7 +50,6 @@ import app.linksheet.compose.R as CommonR
  */
 sealed interface LinkHistoryDialogAction {
     data object ClearAll : LinkHistoryDialogAction
-    data class Delete(val entry: LinkHistory) : LinkHistoryDialogAction
 }
 
 @Composable
@@ -56,7 +60,6 @@ fun LinkHistoryDialogContent(
 ) {
     when (action) {
         LinkHistoryDialogAction.ClearAll -> ClearLinkHistoryDialog(dismiss = dismiss, confirm = confirm)
-        is LinkHistoryDialogAction.Delete -> DeleteLinkHistoryEntryDialog(dismiss = dismiss, confirm = confirm)
     }
 }
 
@@ -74,7 +77,8 @@ fun ClearLinkHistoryAction(visible: Boolean, onClick: () -> Unit) {
 
 fun SaneLazyListScope.linkHistoryList(
     history: List<LinkHistory>,
-    onDelete: (LinkHistory) -> Unit,
+    raindropInFlight: Set<String>,
+    onBookmark: (LinkHistory) -> Unit,
 ) {
     listHelper(
         noItems = R.string.settings_link_history__text_no_entries,
@@ -90,8 +94,9 @@ fun SaneLazyListScope.linkHistoryList(
             appLabel = appLabel,
             shape = shape,
             padding = padding,
+            raindropInFlight = entry.id in raindropInFlight,
             onOpen = { context.startActivity(StandardIntents.createSelfIntent(entry.url.toUri())) },
-            onDelete = { onDelete(entry) }
+            onBookmark = { onBookmark(entry) }
         )
     }
 }
@@ -107,8 +112,9 @@ private fun LinkHistoryListItem(
     appLabel: String,
     shape: Shape,
     padding: PaddingValues,
+    raindropInFlight: Boolean,
     onOpen: () -> Unit,
-    onDelete: () -> Unit,
+    onBookmark: () -> Unit,
 ) {
     ClickableShapeListItem(
         shape = shape,
@@ -132,11 +138,18 @@ private fun LinkHistoryListItem(
             }
         },
         trailingContent = {
-            FilledTonalIconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
-                    contentDescription = stringResource(id = R.string.generic__button_text_delete)
-                )
+            FilledTonalIconButton(onClick = onBookmark, enabled = !raindropInFlight) {
+                if (raindropInFlight) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Icon(
+                        imageVector = if (entry.raindropSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                        contentDescription = stringResource(id = R.string.settings_raindrop__button_text_bookmark)
+                    )
+                }
             }
         }
     )
@@ -172,41 +185,6 @@ private fun ClearLinkHistoryDialog(dismiss: () -> Unit, confirm: () -> Unit) {
         confirmButton = {
             TextButton(onClick = confirm) {
                 Text(text = stringResource(id = R.string.clear))
-            }
-        }
-    )
-}
-
-@Composable
-private fun DeleteLinkHistoryEntryDialog(dismiss: () -> Unit, confirm: () -> Unit) {
-    AlertDialog(
-        icon = {
-            Icon(
-                imageVector = Icons.Rounded.DeleteOutline,
-                contentDescription = stringResource(id = R.string.generic__button_text_delete)
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(id = R.string.settings_link_history__title_delete_entry_confirmation),
-                style = DialogTitleStyle
-            )
-        },
-        text = {
-            TextContentWrapper(
-                modifier = Modifier.padding(bottom = DialogDefaults.ContentPadding),
-                textContent = textContent(R.string.settings_link_history__text_delete_entry_confirmation)
-            )
-        },
-        onDismissRequest = dismiss,
-        dismissButton = {
-            TextButton(onClick = dismiss) {
-                Text(text = stringResource(id = CommonR.string.generic__button_text_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = confirm) {
-                Text(text = stringResource(id = R.string.generic__button_text_delete))
             }
         }
     )

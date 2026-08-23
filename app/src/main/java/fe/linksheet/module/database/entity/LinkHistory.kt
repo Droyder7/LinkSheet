@@ -17,6 +17,7 @@ data class LinkHistory(
     @ColumnInfo(name = "packageName") val packageName: String,
     val timestamp: Long,
     @ColumnInfo(name = "private", defaultValue = "0") val privateBrowsing: Boolean = false,
+    @ColumnInfo(name = "raindrop_saved", defaultValue = "0") val raindropSaved: Boolean = false,
 ) {
     companion object {
         const val TABLE_NAME = "link_history"

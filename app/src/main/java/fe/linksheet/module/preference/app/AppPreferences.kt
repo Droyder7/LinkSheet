@@ -64,6 +64,7 @@ object AppPreferences : LinkSheetPreferenceDefinition(
     val bottomSheet = BottomSheet(registry)
     val notifications = Notifications(registry)
     val linkHistory = LinkHistory(registry)
+    val raindrop = Raindrop(registry)
     val amp2Html = Amp2Html(registry)
     val downloader = downloaderPreferences(registry)
     val followRedirects = FollowRedirects(registry)
@@ -104,7 +105,13 @@ object AppPreferences : LinkSheetPreferenceDefinition(
     }
 
     @SensitivePreference
-    val sensitivePreferences = setOf(useTimeMs, analytics.telemetryIdentity, analytics.telemetryLevel, analytics.telemetryId)
+    val sensitivePreferences = setOf(
+        useTimeMs,
+        analytics.telemetryIdentity,
+        analytics.telemetryLevel,
+        analytics.telemetryId,
+        raindrop.apiToken
+    )
 
     fun toJsonArray(preferences: Map<String, String?>): JsonArray {
         val objs = preferences.map { (key, value) ->

@@ -37,6 +37,10 @@ class LinkHistoryRepository(
         dao.deleteById(id)
     }
 
+    suspend fun markRaindropSaved(id: String) {
+        dao.markRaindropSaved(id)
+    }
+
     suspend fun prune() {
         dao.prune(maxHistoryEntries())
     }

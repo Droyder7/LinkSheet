@@ -23,4 +23,7 @@ interface LinkHistoryDao : BaseDao<LinkHistory>, UserDataDao {
                 "(SELECT id FROM ${LinkHistory.TABLE_NAME} ORDER BY timestamp DESC LIMIT :maxEntries)"
     )
     suspend fun prune(maxEntries: Int)
+
+    @Query("UPDATE ${LinkHistory.TABLE_NAME} SET raindrop_saved = 1 WHERE id = :id")
+    suspend fun markRaindropSaved(id: String)
 }

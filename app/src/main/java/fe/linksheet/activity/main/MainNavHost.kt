@@ -53,6 +53,7 @@ import fe.linksheet.composable.page.settings.link.redirect.FollowRedirectsSettin
 import fe.linksheet.composable.page.settings.misc.MiscSettingsRoute
 import fe.linksheet.composable.page.settings.notification.NotificationSettingsRoute
 import fe.linksheet.composable.page.settings.privacy.LinkHistorySettingsRoute
+import fe.linksheet.composable.page.settings.privacy.RaindropSettingsRoute
 import fe.linksheet.composable.page.settings.privacy.PrivacySettingsRoute
 import fe.linksheet.composable.page.settings.shortcuts.ShortcutsRoute
 import fe.linksheet.composable.page.settings.theme.ThemeSettingsRoute
@@ -80,6 +81,7 @@ import fe.linksheet.navigation.inAppBrowserSettingsDisableInSelectedRoute
 import fe.linksheet.navigation.inAppBrowserSettingsRoute
 import fe.linksheet.navigation.linkHistorySettingsRoute
 import fe.linksheet.navigation.linksSettingsRoute
+import fe.linksheet.navigation.raindropSettingsRoute
 import fe.linksheet.navigation.loadDumpedPreferences
 import fe.linksheet.navigation.logViewerSettingsRoute
 import fe.linksheet.navigation.notificationSettingsRoute
@@ -176,7 +178,11 @@ fun MainNavHost(
         }
 
         animatedComposable(route = linkHistorySettingsRoute) {
-            LinkHistorySettingsRoute(onBackPressed = onBackPressed)
+            LinkHistorySettingsRoute(onBackPressed = onBackPressed, navigate = navigate)
+        }
+
+        animatedComposable(route = raindropSettingsRoute) {
+            RaindropSettingsRoute(onBackPressed = onBackPressed)
         }
 
         animatedComposable(route = bottomSheetSettingsRoute) {

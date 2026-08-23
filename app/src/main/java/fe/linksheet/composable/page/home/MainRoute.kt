@@ -24,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -84,14 +85,26 @@ fun MainRoute(
     val coroutineScope = rememberCoroutineScope()
 
     val history by linkHistoryViewModel.history.collectOnIO()
+    val raindropInFlight by linkHistoryViewModel.raindropInFlight.collectAsStateWithLifecycle()
     val confirmDialog = rememberConfirmActionDialog<LinkHistoryDialogAction>()
+
+    LaunchedEffect(Unit) {
+        linkHistoryViewModel.raindropEvents.collect { event ->
+            val textId = when (event) {
+                LinkHistoryViewModel.RaindropEvent.Saved -> R.string.settings_raindrop__toast_bookmark_saved
+                LinkHistoryViewModel.RaindropEvent.Failed -> R.string.settings_raindrop__toast_bookmark_failed
+                LinkHistoryViewModel.RaindropEvent.NotConfigured -> R.string.settings_raindrop__toast_not_configured
+            }
+
+            activity?.showToast(textId = textId, duration = Toast.LENGTH_SHORT)
+        }
+    }
 
     ConfirmActionDialog(
         state = confirmDialog,
         onConfirm = { action ->
             when (action) {
                 LinkHistoryDialogAction.ClearAll -> linkHistoryViewModel.clearAll()
-                is LinkHistoryDialogAction.Delete -> linkHistoryViewModel.deleteById(action.entry.id)
             }
         },
         onDismiss = {}
@@ -139,8 +152,9 @@ fun MainRoute(
     if (showHistorySheet) {
         LinkHistorySheet(
             history = history,
+            raindropInFlight = raindropInFlight,
+            onBookmark = linkHistoryViewModel::bookmarkToRaindrop,
             onDismiss = { showHistorySheet = false },
-            onDelete = { confirmDialog.open(LinkHistoryDialogAction.Delete(it)) },
             onClearAll = { confirmDialog.open(LinkHistoryDialogAction.ClearAll) }
         )
     }
@@ -285,8 +299,9 @@ private fun MainOverviewContent(
 @Composable
 private fun LinkHistorySheet(
     history: List<LinkHistory>,
+    raindropInFlight: Set<String>,
+    onBookmark: (LinkHistory) -> Unit,
     onDismiss: () -> Unit,
-    onDelete: (LinkHistory) -> Unit,
     onClearAll: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -312,7 +327,11 @@ private fun LinkHistorySheet(
         }
 
         SaneLazyColumnLayout(padding = PaddingValues()) {
-            linkHistoryList(history = history, onDelete = onDelete)
+            linkHistoryList(
+                history = history,
+                raindropInFlight = raindropInFlight,
+                onBookmark = onBookmark
+            )
         }
     }
 }

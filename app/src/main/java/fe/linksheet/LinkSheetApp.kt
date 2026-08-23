@@ -62,6 +62,7 @@ import fe.linksheet.module.receiver.BroadcastEventBusModule
 import fe.linksheet.module.repository.module.RepositoryModule
 import fe.linksheet.module.resolver.module.ResolverModule
 import fe.linksheet.module.resolver.urlresolver.UrlResolverModule
+import fe.linksheet.module.raindrop.RaindropModule
 import fe.linksheet.module.statistic.StatisticsModule
 import fe.linksheet.module.systeminfo.SystemInfoServiceModule
 import fe.linksheet.module.versiontracker.VersionTrackerModule
@@ -150,6 +151,7 @@ open class LinkSheetApp : Application(), DependencyProvider {
             DatabaseModule,
             RepositoryModule,
             HttpModule,
+            RaindropModule,
             DownloaderFeatureModule,
             RemoteConfigFeatureModule,
             UrlResolverModule,

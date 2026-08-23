@@ -60,6 +60,7 @@ import app.linksheet.feature.shizuku.service.UserServiceConfig
 import app.linksheet.feature.shizuku.service.WrappedShizuku
 import app.linksheet.feature.shizuku.usecase.ShizukuStatusUseCase
 import app.linksheet.feature.shizuku.viewmodel.ShizukuSettingsViewModel
+import app.linksheet.feature.wiki.core.GithubClient
 import app.linksheet.feature.wiki.database.dao.WikiCacheDao
 import app.linksheet.feature.wiki.database.repository.WikiCacheRepository
 import app.linksheet.feature.wiki.viewmodel.MarkdownViewModel
@@ -78,6 +79,7 @@ import fe.httpkt.internal.HttpInternals
 import fe.linksheet.LinkSheetApp
 import fe.linksheet.module.database.dao.AppSelectionHistoryDao
 import fe.linksheet.module.database.dao.DisableInAppBrowserInSelectedDao
+import fe.linksheet.module.database.dao.LinkHistoryDao
 import fe.linksheet.module.database.dao.PreferredAppDao
 import fe.linksheet.module.database.dao.resolver.Amp2HtmlMappingDao
 import fe.linksheet.module.database.dao.resolver.ResolvedRedirectDao
@@ -92,6 +94,7 @@ import fe.linksheet.module.preference.state.AppStateService
 import fe.linksheet.module.preference.state.DefaultAppStateRepository
 import fe.linksheet.module.repository.AppSelectionHistoryRepository
 import fe.linksheet.module.repository.DisableInAppBrowserInSelectedRepository
+import fe.linksheet.module.repository.LinkHistoryRepository
 import fe.linksheet.module.repository.PreferredAppRepository
 import fe.linksheet.module.repository.resolver.Amp2HtmlRepository
 import fe.linksheet.module.repository.resolver.ResolvedRedirectRepository
@@ -107,6 +110,7 @@ import fe.linksheet.module.resolver.urlresolver.base.UrlResolver
 import fe.linksheet.module.resolver.urlresolver.redirect.RedirectResolveRequest
 import fe.linksheet.module.resolver.util.AppSorter
 import fe.linksheet.module.resolver.util.IntentLauncher
+import fe.linksheet.module.raindrop.RaindropApi
 import fe.linksheet.module.statistic.StatisticsService
 import fe.linksheet.module.versiontracker.VersionTracker
 import fe.linksheet.module.viewmodel.AboutSettingsViewModel
@@ -120,12 +124,14 @@ import fe.linksheet.module.viewmodel.GeneralSettingsViewModel
 import fe.linksheet.module.viewmodel.InAppBrowserSettingsViewModel
 import fe.linksheet.module.viewmodel.LanguageSettingsViewModel
 import fe.linksheet.module.viewmodel.LinksSettingsViewModel
+import fe.linksheet.module.viewmodel.LinkHistoryViewModel
 import fe.linksheet.module.viewmodel.LoadDumpedPreferencesViewModel
 import fe.linksheet.module.viewmodel.LogTextSettingsViewModel
 import fe.linksheet.module.viewmodel.MainViewModel
 import fe.linksheet.module.viewmodel.PreferredBrowserViewModel
 import fe.linksheet.module.viewmodel.PreviewSettingsViewModel
 import fe.linksheet.module.viewmodel.PrivacySettingsViewModel
+import fe.linksheet.module.viewmodel.RaindropSettingsViewModel
 import fe.linksheet.module.viewmodel.SelectDomainsConfirmationViewModel
 import fe.linksheet.module.viewmodel.SettingsViewModel
 import fe.linksheet.module.viewmodel.SingleBrowserViewModel
@@ -209,6 +215,7 @@ internal class KoinModuleCheckTest : BaseUnitTest {
         definition<WhitelistedNormalBrowsersRepository>(WhitelistedNormalBrowsersDao::class),
         definition<WhitelistedInAppBrowsersRepository>(WhitelistedInAppBrowsersDao::class),
         definition<AppSelectionHistoryRepository>(AppSelectionHistoryDao::class),
+        definition<LinkHistoryRepository>(LinkHistoryDao::class),
         definition<ResolvedRedirectRepository>(ResolvedRedirectDao::class),
         definition<Amp2HtmlRepository>(Amp2HtmlMappingDao::class),
         definition<WikiCacheRepository>(WikiCacheDao::class),
@@ -382,6 +389,16 @@ internal class KoinModuleCheckTest : BaseUnitTest {
         definition<ProfileService>(MetaDataHandler::class),
         definition<ExportImportUseCase>(PreferenceRepository::class, Json::class, Toml::class),
         definition<RemoteConfigClient>(HttpClient::class),
+        definition<GithubClient>(HttpClient::class),
+        definition<RaindropApi>(HttpClient::class),
+        definition<LinkHistoryViewModel>(
+            AppPreferenceRepository::class,
+            RaindropApi::class
+        ),
+        definition<RaindropSettingsViewModel>(
+            AppPreferenceRepository::class,
+            RaindropApi::class
+        ),
         definition<RemoteConfigService>(WorkManager::class, StateFlow::class),
         definition<ShizukuFeatureService>(BroadcastEventBus::class)
     )

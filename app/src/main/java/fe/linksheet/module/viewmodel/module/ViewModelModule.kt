@@ -35,6 +35,7 @@ import fe.linksheet.module.viewmodel.PreferredBrowserViewModel
 import fe.linksheet.module.viewmodel.PretendToBeAppSettingsViewModel
 import fe.linksheet.module.viewmodel.PreviewSettingsViewModel
 import fe.linksheet.module.viewmodel.PrivacySettingsViewModel
+import fe.linksheet.module.viewmodel.RaindropSettingsViewModel
 import fe.linksheet.module.viewmodel.RootViewModel
 import fe.linksheet.module.viewmodel.SelectDomainsConfirmationViewModel
 import fe.linksheet.module.viewmodel.SettingsViewModel
@@ -125,6 +126,7 @@ val ViewModelModule = module {
     viewModelOf(::LoadDumpedPreferencesViewModel)
     viewModelOf(::PrivacySettingsViewModel)
     viewModelOf(::LinkHistoryViewModel)
+    viewModelOf(::RaindropSettingsViewModel)
 
     viewModel {
         AboutSettingsViewModel(
