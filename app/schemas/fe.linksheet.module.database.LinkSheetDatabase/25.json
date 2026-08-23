@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 25,
-    "identityHash": "a12a2097412a17cc14ca41e7b0c34bbe",
+    "identityHash": "4ba50eeee13c969eb1613671c1f5d13d",
     "entities": [
       {
         "tableName": "openwith",
@@ -263,7 +263,7 @@
       },
       {
         "tableName": "link_history",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `url` TEXT NOT NULL, `host` TEXT NOT NULL, `packageName` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `private` INTEGER NOT NULL DEFAULT 0, `raindrop_saved` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `url` TEXT NOT NULL, `host` TEXT NOT NULL, `packageName` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `private` INTEGER NOT NULL DEFAULT 0, `raindrop_saved` INTEGER NOT NULL DEFAULT 0, `raindrop_id` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -308,6 +308,11 @@
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
+          },
+          {
+            "fieldPath": "raindropId",
+            "columnName": "raindrop_id",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -331,7 +336,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a12a2097412a17cc14ca41e7b0c34bbe')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4ba50eeee13c969eb1613671c1f5d13d')"
     ]
   }
 }

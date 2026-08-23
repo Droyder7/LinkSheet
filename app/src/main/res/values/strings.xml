@@ -211,7 +211,9 @@
     <string name="settings_raindrop__text_connected_as">Connected as %1$s</string>
     <string name="settings_raindrop__text_verification_failed">Verification failed</string>
     <string name="settings_raindrop__button_text_bookmark">Save to Raindrop</string>
+    <string name="settings_raindrop__button_text_unbookmark">Remove from Raindrop</string>
     <string name="settings_raindrop__toast_bookmark_saved">Saved to Raindrop</string>
+    <string name="settings_raindrop__toast_bookmark_removed">Removed from Raindrop</string>
     <string name="settings_raindrop__toast_bookmark_failed">Could not save to Raindrop</string>
     <string name="settings_raindrop__toast_not_configured">Configure your Raindrop API token first</string>
     <string name="thanks_for_donating">Thank you for donating!</string>

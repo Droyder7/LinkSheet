@@ -37,8 +37,12 @@ class LinkHistoryRepository(
         dao.deleteById(id)
     }
 
-    suspend fun markRaindropSaved(id: String) {
-        dao.markRaindropSaved(id)
+    suspend fun markRaindropSaved(id: String, raindropId: String) {
+        dao.markRaindropSaved(id, raindropId)
+    }
+
+    suspend fun markRaindropUnsaved(id: String) {
+        dao.markRaindropUnsaved(id)
     }
 
     suspend fun prune() {

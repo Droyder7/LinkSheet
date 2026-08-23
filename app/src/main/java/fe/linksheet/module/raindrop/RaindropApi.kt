@@ -20,6 +20,10 @@ private data class RaindropCreateBody(val link: String, val pleaseParse: PleaseP
 
 private data class RaindropStatusBody(val result: Boolean? = null)
 
+private data class RaindropItemBody(val _id: Long? = null)
+
+private data class RaindropCreateResponse(val item: RaindropItemBody? = null, val result: Boolean? = null)
+
 private data class RaindropUserBody(val result: Boolean? = null, val user: RaindropUser? = null)
 
 private data class RaindropUser(val name: String? = null, val email: String? = null)
@@ -32,13 +36,43 @@ class RaindropApi(private val httpClient: HttpClient) {
         private const val REQUEST_TIMEOUT_MS = 15_000L
     }
 
-    suspend fun createBookmark(token: String, url: String): Result<Unit> {
+    suspend fun createBookmark(token: String, url: String): Result<Long> {
         val response = tryCatch {
             httpClient.post(urlString = "$API_BASE_URL/rest/v1/raindrop") {
                 contentType(ContentType.Application.Json)
                 header("Authorization", "Bearer $token")
                 timeout { requestTimeoutMillis = REQUEST_TIMEOUT_MS }
                 setBody(RaindropCreateBody(url))
+            }
+        }
+
+        if (response.isFailure()) {
+            return Result.failure(response.exception)
+        }
+
+        val value = response.value
+        if (!value.status.isSuccess()) {
+            return Result.failure(RaindropApiException(value.status.value))
+        }
+
+        val body = tryCatch { value.body<RaindropCreateResponse>() }
+        if (body.isFailure()) {
+            return Result.failure(body.exception)
+        }
+
+        val id = body.value.item?._id
+        if (body.value.result != true || id == null) {
+            return Result.failure(RaindropApiException(value.status.value))
+        }
+
+        return Result.success(id)
+    }
+
+    suspend fun deleteBookmark(token: String, raindropId: String): Result<Unit> {
+        val response = tryCatch {
+            httpClient.delete(urlString = "$API_BASE_URL/rest/v1/raindrop/$raindropId") {
+                header("Authorization", "Bearer $token")
+                timeout { requestTimeoutMillis = REQUEST_TIMEOUT_MS }
             }
         }
 

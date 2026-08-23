@@ -147,7 +147,10 @@ private fun LinkHistoryListItem(
                 } else {
                     Icon(
                         imageVector = if (entry.raindropSaved) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                        contentDescription = stringResource(id = R.string.settings_raindrop__button_text_bookmark)
+                        contentDescription = stringResource(
+                            id = if (entry.raindropSaved) R.string.settings_raindrop__button_text_unbookmark
+                            else R.string.settings_raindrop__button_text_bookmark
+                        )
                     )
                 }
             }

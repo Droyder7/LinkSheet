@@ -27,6 +27,7 @@ class LinkHistoryViewModel(
 ) : BaseViewModel(preferenceRepository) {
     enum class RaindropEvent {
         Saved,
+        Removed,
         Failed,
         NotConfigured
     }
@@ -51,7 +52,7 @@ class LinkHistoryViewModel(
         linkHistoryRepository.deleteAll()
     }
 
-    fun bookmarkToRaindrop(entry: LinkHistory) = launchIO {
+    fun toggleRaindropBookmark(entry: LinkHistory) = launchIO {
         val token = raindropApiToken() ?: run {
             _raindropEvents.emit(RaindropEvent.NotConfigured)
             return@launchIO
@@ -67,12 +68,23 @@ class LinkHistoryViewModel(
         if (!started) return@launchIO
 
         try {
-            val result = raindropApi.createBookmark(token, entry.url)
-            if (result.isSuccess) {
-                linkHistoryRepository.markRaindropSaved(entry.id)
-                _raindropEvents.emit(RaindropEvent.Saved)
+            if (entry.raindropSaved && entry.raindropId != null) {
+                val result = raindropApi.deleteBookmark(token, entry.raindropId)
+                if (result.isSuccess) {
+                    linkHistoryRepository.markRaindropUnsaved(entry.id)
+                    _raindropEvents.emit(RaindropEvent.Removed)
+                } else {
+                    _raindropEvents.emit(RaindropEvent.Failed)
+                }
             } else {
-                _raindropEvents.emit(RaindropEvent.Failed)
+                val result = raindropApi.createBookmark(token, entry.url)
+                val raindropId = result.getOrNull()
+                if (raindropId != null) {
+                    linkHistoryRepository.markRaindropSaved(entry.id, raindropId.toString())
+                    _raindropEvents.emit(RaindropEvent.Saved)
+                } else {
+                    _raindropEvents.emit(RaindropEvent.Failed)
+                }
             }
         } finally {
             _raindropInFlight.update { it - entry.id }

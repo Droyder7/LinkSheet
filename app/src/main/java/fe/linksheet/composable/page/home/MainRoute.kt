@@ -92,6 +92,7 @@ fun MainRoute(
         linkHistoryViewModel.raindropEvents.collect { event ->
             val textId = when (event) {
                 LinkHistoryViewModel.RaindropEvent.Saved -> R.string.settings_raindrop__toast_bookmark_saved
+                LinkHistoryViewModel.RaindropEvent.Removed -> R.string.settings_raindrop__toast_bookmark_removed
                 LinkHistoryViewModel.RaindropEvent.Failed -> R.string.settings_raindrop__toast_bookmark_failed
                 LinkHistoryViewModel.RaindropEvent.NotConfigured -> R.string.settings_raindrop__toast_not_configured
             }
@@ -153,7 +154,7 @@ fun MainRoute(
         LinkHistorySheet(
             history = history,
             raindropInFlight = raindropInFlight,
-            onBookmark = linkHistoryViewModel::bookmarkToRaindrop,
+            onBookmark = linkHistoryViewModel::toggleRaindropBookmark,
             onDismiss = { showHistorySheet = false },
             onClearAll = { confirmDialog.open(LinkHistoryDialogAction.ClearAll) }
         )
