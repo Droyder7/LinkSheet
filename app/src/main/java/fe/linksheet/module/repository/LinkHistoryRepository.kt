@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlin.reflect.KClass
 
 class LinkHistoryRepository(
-    private val dao: LinkHistoryDao
+    private val dao: LinkHistoryDao,
+    private val maxHistoryEntries: () -> Int,
 ) : ExportableRepository<LinkHistory, LinkHistoryExportModel> {
 
     override val modelClass: KClass<LinkHistoryExportModel>
@@ -37,12 +38,7 @@ class LinkHistoryRepository(
     }
 
     suspend fun prune() {
-        dao.prune(MAX_HISTORY_ENTRIES)
-    }
-
-    companion object {
-        /** Keep at most this many most-recent entries in link history. */
-        const val MAX_HISTORY_ENTRIES = 500
+        dao.prune(maxHistoryEntries())
     }
 
     override suspend fun exportAll(): List<LinkHistoryExportModel> {
